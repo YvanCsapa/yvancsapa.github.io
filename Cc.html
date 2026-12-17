@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blog de yvan</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <h1>Blog de yvan</h1>
+
+    <!-- Paragraphe vide : le JavaScript y écrit une salutation (on le retrouve grâce à son id). -->
+    <p id="greeting"></p>
+
+    <!-- onclick="changeSky()" : au clic, on exécute la fonction changeSky() du script. -->
+    <button onclick="changeSky()">Switch day and night</button>
+
+    <div class="intro">
+      <!-- target="_blank" ouvre dans un nouvel onglet, rel="noopener" est une sécurité pour ça. -->
+      <p> CC <a href="https://youtu.be/_Hqtc1B0adM" target="_blank" rel="noopener">clique ici c'est pas un scam</a> tkt.</p>
+    </div>
+
+    <h2>Caresse le chat</h2>
+
+    <!-- Chaque clic sur l'image exécute petCat(). -->
+    <img src="A.gif" alt="The Neocities cat" id="cat" onclick="petCat()">
+
+    <p>Cat pets: <span id="pet-count">0</span></p>
+
+    <!-- Boîte des paliers, cachée par le CSS jusqu'au premier palier.
+         Elle contient une image ET une vidéo : le JavaScript montre l'une ou l'autre selon le palier.
+         La vidéo est cachée ici directement (style="display: none;") pour qu'elle ne
+         s'affiche jamais au départ. controls = boutons lecture/pause/volume. -->
+    <div id="cat-mood">
+      <img id="mood-image" alt="">
+      <video id="mood-video" controls style="display: none;"></video>
+      <p id="mood-text"></p>
+    </div>
+
+    <h2>Explore</h2>
+
+    <!-- Grille cliquable : chaque image est enveloppée dans un lien <a>.
+         Remplace A.gif et pageX.html par tes vrais fichiers. -->
+    <div class="grid">
+      <a href="page1.html"><img src="A.gif" alt="Page 1"></a>
+      <a href="page2.html"><img src="A.gif" alt="Page 2"></a>
+      <a href="page3.html"><img src="A.gif" alt="Page 3"></a>
+      <a href="page4.html"><img src="A.gif" alt="Page 4"></a>
+      <a href="page5.html"><img src="A.gif" alt="Page 5"></a>
+      <a href="page6.html"><img src="A.gif" alt="Page 6"></a>
+    </div>
+
+    <p>Today is <span id="today"></span>.</p>
+
+    <!-- Le script est en bas du body : il doit venir APRÈS les éléments qu'il utilise,
+         sinon il ne les trouve pas. -->
+    <script>
+      // ---------- Salutation aléatoire ----------
+      var greetings = [
+        'Bonjour !',
+        'Bienvenue sur mon site !',
+        'Salut, comment ça va ?',
+        'Hello, friend!'
+      ];
+
+      // Math.random() donne un nombre entre 0 et 1, on le multiplie par le nombre de salutations,
+      // Math.floor() arrondit vers le bas : on obtient un numéro valide (0, 1, 2 ou 3).
+      var greeting = greetings[Math.floor(Math.random() * greetings.length)];
+      document.getElementById('greeting').textContent = greeting;
+
+      // ---------- Date et heure ----------
+      function updateClock() {
+        var now = new Date();
+        document.getElementById('today').textContent =
+          now.toDateString() + ' ' + now.toLocaleTimeString();
+      }
+
+      updateClock();                  // Premier affichage immédiat.
+      setInterval(updateClock, 1000); // Puis on relance la fonction toutes les 1000 ms (1 seconde).
+
+      // ---------- Jour / nuit ----------
+      function changeSky() {
+        // toggle : ajoute la classe "night" si elle n'y est pas, l'enlève si elle y est.
+        // Le CSS (body.night) s'occupe des couleurs.
+        document.body.classList.toggle('night');
+      }
+
+      // ---------- Caresses et paliers ----------
+      // Chaque palier est un objet { } avec : nombre de caresses, image, texte.
+      // Pour qu'un palier affiche une VIDÉO au lieu de l'image, écris video: 'nom.mp4'
+      // à la place de image: '...' (comme pour le palier 75 ci-dessous).
+      // Pour ajouter un palier : nouvelle ligne avant le ];  (et une virgule à la fin de la ligne d'avant).
+      // Garde-les dans l'ordre croissant.
+      var moods = [
+        { pets: 3,  image: 'photo6.jpg', text: "Le chat a l'air curieux..." },
+        { pets: 10, image: 'purr.gif',   text: "Le chat ronronne..." },
+        { pets: 25, image: 'kiff.png',   text: "Quel énorme kiff cimer" },
+        { pets: 50, image: 'bon.gif', text: "Bon..." },
+        { pets: 75, video: 'chat.mp4',   text: "Arrête ..." }
+      ];
+
+      var pets = 0;
+
+      function petCat() {
+        pets = pets + 1;
+        document.getElementById('pet-count').textContent = pets;
+
+        // current = le palier actuel. null = "aucun palier atteint pour l'instant".
+        var current = null;
+
+        // On parcourt les paliers un par un. Chaque fois qu'on en a atteint un, il devient "current".
+        // Comme la liste est dans l'ordre croissant, on termine avec le plus élevé atteint.
+        for (var i = 0; i < moods.length; i++) {
+          if (pets >= moods[i].pets) {
+            current = moods[i];
+          }
+        }
+
+        // Si un palier est atteint, on l'affiche.
+        if (current !== null) {
+          var image = document.getElementById('mood-image');
+          var video = document.getElementById('mood-video');
+
+          document.getElementById('mood-text').textContent = current.text;
+          document.getElementById('cat-mood').classList.add('visible');
+
+          if (current.video) {
+            // Palier avec vidéo : on cache l'image et on montre la vidéo.
+            image.style.display = 'none';
+
+            // On ne lance la vidéo qu'une fois : aux clics suivants (76, 77...),
+            // elle est déjà affichée, donc on ne la relance pas depuis le début.
+            if (video.style.display !== 'block') {
+              video.src = current.video;
+              video.style.display = 'block';
+              // Si le navigateur refuse le lancement automatique, on peut cliquer sur lecture.
+              video.play().catch(function () {});
+            }
+          } else {
+            // Palier avec image : on coupe la vidéo, on la cache, on montre l'image.
+            video.pause();
+            video.style.display = 'none';
+            image.style.display = '';   // '' = retour à l'affichage normal défini par le CSS.
+            image.src = current.image;
+            image.alt = current.text;
+          }
+        }
+      }
+    </script>
+  </body>
+</html>

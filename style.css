@@ -1,0 +1,85 @@
+body {
+  background: linear-gradient(lightskyblue, plum);
+  min-height: 100vh;               /* Le dégradé remplit toute la hauteur de la fenêtre. */
+  font-family: Arial, Helvetica, sans-serif;
+  max-width: 600px;
+  margin: 0 auto;                  /* "auto" à gauche/droite = page centrée. */
+}
+
+/* Mode nuit : ces règles s'appliquent quand le body a la classe "night" (ajoutée par le bouton). */
+body.night {
+  background: linear-gradient(midnightblue, black);
+  color: white;
+}
+
+h1 {
+  text-align: center;
+  color: blue;
+  font-family: "Courier New", monospace;
+}
+
+body.night h1 {
+  color: lightcyan;                /* Titre éclairci la nuit pour rester lisible. */
+}
+
+.intro {
+  background-color: white;
+  color: black;
+  border: 2px dashed darkslateblue;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);  /* Ombre douce : noir à 30 % d'opacité. */
+}
+
+a {
+  color: red;
+}
+
+a:hover {                          /* :hover = quand la souris passe dessus. */
+  color: blue;
+  font-family: Helvetica;
+}
+
+#cat {
+  width: 150px;
+  cursor: pointer;                 /* Curseur en forme de main : on voit que c'est cliquable. */
+}
+
+/* Caché au départ. Le JavaScript ajoute la classe "visible" quand un palier est atteint. */
+#cat-mood {
+  display: none;
+  text-align: center;
+}
+
+#cat-mood.visible {
+  display: block;
+}
+
+#cat-mood img {
+  width: 150px;
+}
+
+/* La vidéo d'un palier : elle prend toute la largeur de la page, sans la dépasser. */
+#cat-mood video {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);  /* 3 colonnes égales. Mets 2 pour des images plus grandes. */
+  gap: 10px;
+}
+
+.grid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;             /* Vignettes carrées... */
+  object-fit: cover;               /* ...recadrées plutôt que déformées. */
+  border-radius: 8px;
+  border: 2px solid darkslateblue;
+  transition: transform 0.2s;      /* Animation douce du zoom au survol. */
+}
+
+.grid img:hover {
+  transform: scale(1.05);          /* Grossit de 5 % au survol. */
+}
