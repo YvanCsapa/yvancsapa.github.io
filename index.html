@@ -20,12 +20,30 @@
       <p> CC <a href="https://youtu.be/_Hqtc1B0adM" target="_blank" rel="noopener">clique ici c'est pas un scam</a> tkt.</p>
     </div>
 
-    <h2>Caresse le chat</h2>
+    <!-- Le"chat-row" est la boîte qui contient les deux blocs côte à côte.
+         Le CSS (display: flex) les place sur la même ligne horizontale. -->
+    <div class="chat-row">
 
-    <!-- Chaque clic sur l'image exécute petCat(). -->
-    <img src="A.gif" alt="The Neocities cat" id="cat" onclick="petCat()">
+      <!-- Bloc de gauche : le titre, le chat et le compteur. -->
+      <div class="chat-zone">
+        <h2>Caresse le chat</h2>
 
-    <p>Cat pets: <span id="pet-count">0</span></p>
+        <!-- Chaque clic sur l'image exécute petCat(). -->
+        <img src="A.gif" alt="The Neocities cat" id="cat" onclick="petCat()">
+
+        <p>Cat pets: <span id="pet-count">0</span></p>
+      </div>
+
+      <!-- NOUVEAU : bloc de droite. Mets ce que tu veux dedans : une image, du texte, ou les deux.
+           Remplace side.png par le nom de ton image (même dossier que index.html).
+           Supprime la balise <img> si tu veux seulement du texte, ou le <p> si tu veux seulement l'image. -->
+      <div class="chat-side">
+         <h2>Caresse le chat</h2>
+        <img src="photo1.jpg" alt="Description de l'image">
+        <p>200k à Laperousse.</p>
+      </div>
+
+    </div>
 
     <!-- Boîte des paliers, cachée par le CSS jusqu'au premier palier.
          Elle contient une image ET une vidéo : le JavaScript montre l'une ou l'autre selon le palier.
@@ -92,11 +110,11 @@
       // Pour ajouter un palier : nouvelle ligne avant le ];  (et une virgule à la fin de la ligne d'avant).
       // Garde-les dans l'ordre croissant.
       var moods = [
-        { pets: 3,  image: 'photo6.jpg', text: "Le chat a l'air curieux..." },
+        { pets: 3,  image: 'photo6.jpg', text: "oue ..." },
         { pets: 10, image: 'purr.gif',   text: "Le chat ronronne..." },
-        { pets: 25, image: 'kiff.png',   text: "Quel énorme kiff cimer" },
-        { pets: 50, image: 'bon.gif', text: "Bon..." },
-        { pets: 75, video: 'chat.mp4',   text: "Arrête ..." }
+        { pets: 25, image: 'kiff.png',   text: "Quel énorme kiff" },
+        { pets: 50, image: 'bon.gif', text: "Bon ..." },
+        { pets: 75, video: 'chat.mp4',   text: "Arrête ... !" }
       ];
 
       var pets = 0;
