@@ -43,23 +43,25 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
 /* NOUVEAU : la rangée qui contient les deux blocs côte à côte.
    display: flex = les enfants (chat-zone et chat-side) se placent sur la même ligne. */
 .chat-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);  /* 4 colonnes égales. Change le 4 si tu en veux plus ou moins. */
   align-items: center;
   gap: 20px;
-  justify-content: space-between;   /* AJOUT : chat à gauche, chat-side collé au bord droit. */
 }
 
-/* Bloc de gauche : titre, chat, compteur, alignés à gauche. */
+/* chat-zone occupe la colonne 1 (à gauche). */
 .chat-zone {
+  grid-column: 1;
   text-align: left;
 }
 
-/* NOUVEAU : bloc de droite. */
+/* chat-side occupe la colonne 4 (à droite). Les colonnes 2 et 3 restent libres. */
 .chat-side {
+  grid-column: 4;
   text-align: left;
-  position: relative;   /* Autorise à décaler l'élément depuis sa place normale. */
-  left: 100px;            /* Positif = vers la droite, négatif = vers la gauche. */
-  top: 0px;             /* Positif = vers le bas, négatif = vers le haut. */
+  position: relative;
+  left: 0px;     /* Remis à 0 : la colonne 4 le place déjà à droite. Ajuste si besoin. */
+  top: 0px;
 }
 
 /* NOUVEAU : taille de l'image de droite. Change 150px comme tu veux. */
