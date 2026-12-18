@@ -40,6 +40,33 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
   font-family: Helvetica;
 }
 
+/* NOUVEAU : la rangée qui contient les deux blocs côte à côte.
+   display: flex = les enfants (chat-zone et chat-side) se placent sur la même ligne. */
+.chat-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  justify-content: space-between;   /* AJOUT : chat à gauche, chat-side collé au bord droit. */
+}
+
+/* Bloc de gauche : titre, chat, compteur, alignés à gauche. */
+.chat-zone {
+  text-align: left;
+}
+
+/* NOUVEAU : bloc de droite. */
+.chat-side {
+  text-align: left;
+  position: relative;   /* Autorise à décaler l'élément depuis sa place normale. */
+  left: 100px;            /* Positif = vers la droite, négatif = vers la gauche. */
+  top: 0px;             /* Positif = vers le bas, négatif = vers le haut. */
+}
+
+/* NOUVEAU : taille de l'image de droite. Change 150px comme tu veux. */
+.chat-side img {
+  width: 150px;
+}
+
 #cat {
   width: 150px;
   cursor: pointer;                 /* Curseur en forme de main : on voit que c'est cliquable. */
