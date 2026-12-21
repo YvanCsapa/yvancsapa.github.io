@@ -1,0 +1,119 @@
+/* La page est plus large que l'accueil (600 px) pour avoir de la place pour deux colonnes.
+   Cette règle remplace le max-width de style.css. */
+body {
+  max-width: 1000px;
+  padding: 0 15px;                 /* Petite marge pour ne pas coller aux bords sur petit écran. */
+}
+
+/* La boîte à deux colonnes. */
+.page-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;  /* 2 colonnes de largeur égale = la moitié chacune. */
+  gap: 20px;
+  align-items: start;              /* Chaque colonne garde sa hauteur naturelle (important pour sticky). */
+}
+
+/* Colonne de gauche : les images empilées verticalement. */
+.gallery {
+  display: flex;
+  flex-direction: column;          /* Les images s'empilent de haut en bas. */
+  gap: 15px;                       /* Espace entre les images. */
+}
+
+.gallery img {
+  width: 100%;                     /* Chaque image remplit la largeur de la colonne. */
+  border-radius: 8px;
+  border: 2px solid darkslateblue;
+  cursor: zoom-in;                 /* Le curseur devient une loupe : on voit qu'on peut agrandir. */
+}
+
+/* Colonne de droite : le texte reste "collé" en haut de l'écran pendant qu'on défile les images.
+   Pour que le texte défile normalement avec la page, supprime ces deux lignes. */
+.description {
+  position: sticky;
+  top: 20px;                       /* Distance entre le haut de l'écran et le texte figé. */
+}
+
+
+/* ===== LE VIEWER D'IMAGES ===== */
+
+/* Caché au départ. Le JavaScript ajoute la classe "visible" pour l'afficher. */
+#lightbox {
+  display: none;
+  position: fixed;                 /* "fixed" = collé à la fenêtre, il ne bouge pas quand on défile. */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;                    /* Ensemble : le viewer recouvre toute la fenêtre. */
+  background: rgba(0, 0, 0, 0.85); /* Fond noir à 85 % d'opacité : on devine encore la page derrière. */
+  z-index: 1000;                   /* Très grand nombre = passe au-dessus de tout le reste. */
+  align-items: center;             /* Centre l'image verticalement... */
+  justify-content: center;         /* ...et horizontalement. */
+  gap: 10px;
+}
+
+#lightbox.visible {
+  display: flex;                   /* Remplace display: none : le viewer apparaît. */
+}
+
+/* Le <figure> contient l'image et sa légende. */
+#lightbox figure {
+  margin: 0;                       /* Supprime la marge par défaut des <figure>. */
+  text-align: center;
+  color: white;
+}
+
+/* L'image agrandie : elle prend toute la place possible SANS dépasser de l'écran.
+   vw = % de la largeur de l'écran, vh = % de la hauteur. */
+#lightbox-img {
+  max-width: 80vw;
+  max-height: 80vh;
+  border-radius: 8px;
+}
+
+#lightbox-caption {
+  margin-top: 10px;
+}
+
+/* Boutons du viewer : fermer, précédent, suivant. */
+#lightbox button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 2.5rem;
+  cursor: pointer;
+  padding: 10px 15px;
+}
+
+#lightbox button:hover {
+  color: plum;                     /* Reprend la couleur du dégradé de ton site. */
+}
+
+/* Le bouton fermer se place en haut à droite de l'écran. */
+#lightbox-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+}
+
+/* Sur téléphone (écran de moins de 700 px), on passe à une seule colonne :
+   les images d'abord, puis le texte en dessous. */
+@media (max-width: 700px) {
+  .page-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .description {
+    position: static;              /* On désactive le "collé" sur mobile. */
+  }
+
+  /* Sur petit écran, l'image prend plus de largeur et les flèches sont plus petites. */
+  #lightbox-img {
+    max-width: 95vw;
+  }
+
+  #lightbox button {
+    font-size: 1.8rem;
+    padding: 5px 8px;
+  }
+}
