@@ -1,14 +1,16 @@
+/* ===== MISE EN PAGE DES ARTICLES ===== */
+
 /* La page est plus large que l'accueil (600 px) pour avoir de la place pour deux colonnes.
-   Cette règle remplace le max-width de style.css. */
+   Cette règle remplace le max-width de style.css (page.css est chargé après). */
 body {
   max-width: 1000px;
   padding: 0 15px;                 /* Petite marge pour ne pas coller aux bords sur petit écran. */
 }
 
-/* La boîte à deux colonnes. */
+/* La boîte à deux colonnes : images à gauche, texte à droite. */
 .page-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;  /* 2 colonnes de largeur égale = la moitié chacune. */
+  grid-template-columns: 1fr 1fr;  /* 2 colonnes de largeur égale. Essaie 2fr 1fr pour donner 2/3 aux images. */
   gap: 20px;
   align-items: start;              /* Chaque colonne garde sa hauteur naturelle (important pour sticky). */
 }
@@ -35,7 +37,7 @@ body {
 }
 
 
-/* ===== LE VIEWER D'IMAGES ===== */
+/* ===== LE VIEWER D'IMAGES (lightbox) ===== */
 
 /* Caché au départ. Le JavaScript ajoute la classe "visible" pour l'afficher. */
 #lightbox {
@@ -96,7 +98,10 @@ body {
   right: 15px;
 }
 
-/* Sur téléphone (écran de moins de 700 px), on passe à une seule colonne :
+
+/* ===== TÉLÉPHONE ===== */
+
+/* Sur écran de moins de 700 px, on passe à une seule colonne :
    les images d'abord, puis le texte en dessous. */
 @media (max-width: 700px) {
   .page-layout {

@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Blog de yvan</title>
-    <!-- CHEMIN MODIFIÉ : le CSS est maintenant dans le dossier css. -->
     <link rel="stylesheet" href="css/style.css">
   </head>
   <body>
@@ -21,31 +20,27 @@
       <p> CC <a href="https://youtu.be/_Hqtc1B0adM" target="_blank" rel="noopener">clique ici c'est pas un scam</a> tkt.</p>
     </div>
 
-    <!-- Le"chat-row" est la boîte qui contient les deux blocs côte à côte.
-         Le CSS (display: flex) les place sur la même ligne horizontale. -->
+    <!-- Le "chat-row" est la boîte qui contient les blocs côte à côte.
+         Le CSS (display: grid) les place dans des colonnes. -->
     <div class="chat-row">
 
       <!-- Bloc de gauche : le titre, le chat et le compteur. -->
       <div class="chat-zone">
         <h3>Caresse le chat</h3>
 
-        <!-- Chaque clic sur l'image exécute petCat().
-             CHEMIN MODIFIÉ : images/A.gif -->
+        <!-- Chaque clic sur l'image exécute petCat(). -->
         <img src="images/A.gif" alt="The Neocities cat" id="cat" onclick="petCat()">
 
         <p>Cat pets: <span id="pet-count">0</span></p>
       </div>
 
       <div class="chat-extra">
-      <p>Mon nouveau truc</p>
+        <p>Mon nouveau truc</p>
       </div>
 
-      <!-- NOUVEAU : bloc de droite. Mets ce que tu veux dedans : une image, du texte, ou les deux.
-           Remplace side.png par le nom de ton image (dans le dossier images).
-           Supprime la balise <img> si tu veux seulement du texte, ou le <p> si tu veux seulement l'image. -->
+      <!-- Bloc de droite. -->
       <div class="chat-side">
-         <h3>Caresse le chat</h3>
-        <!-- CHEMIN MODIFIÉ : images/photo1.jpg -->
+        <h3>Caresse le chat</h3>
         <img src="images/photo1.jpg" alt="Description de l'image">
         <p>200k à Laperousse.</p>
       </div>
@@ -64,17 +59,9 @@
 
     <h2>Explore</h2>
 
-    <!-- Grille cliquable : chaque image est enveloppée dans un lien <a>.
-         CHEMINS MODIFIÉS : les liens vont vers pages/, les images vers images/.
-         Remplace A.gif et pageX.html par tes vrais fichiers. -->
-    <div class="grid">
-      <a href="pages/page1.html"><img src="images/A1.JPG" alt="Page 1"></a>
-      <a href="pages/page2.html"><img src="images/A2.JPG" alt="Page 2"></a>
-      <a href="pages/page3.html"><img src="images/A3.JPG" alt="Page 3"></a>
-      <a href="pages/page4.html"><img src="images/A4.JPG" alt="Page 4"></a>
-      <a href="pages/page5.html"><img src="images/A5.JPG" alt="Page 5"></a>
-      <a href="pages/page6.html"><img src="images/A6.JPG" alt="Page 6"></a>
-    </div>
+    <!-- La grille est vide au départ : le script y ajoute une tuile par article de data/posts.json.
+         Pour ajouter un article, tu n'écris rien ici : tu passes par admin.html. -->
+    <div class="grid" id="grid"></div>
 
     <p>Today is <span id="today"></span>.</p>
 
@@ -111,13 +98,58 @@
         document.body.classList.toggle('night');
       }
 
+      // ---------- Grille des articles ----------
+      // fetch() va chercher data/posts.json. Il répond plus tard, donc on enchaîne avec
+      // .then(...) : "quand c'est arrivé, fais ceci".
+      // cache: 'no-store' évite de relire une ancienne version du fichier.
+      fetch('data/posts.json', { cache: 'no-store' })
+        .then(function (response) {
+          return response.json();   // Transforme le texte JSON en liste utilisable par le script.
+        })
+        .then(function (posts) {
+          var grid = document.getElementById('grid');
+
+          if (posts.length === 0) {
+            grid.textContent = "Aucun article pour l'instant.";
+            return;
+          }
+
+          // On affiche le plus récent en premier : reverse() inverse l'ordre de la liste.
+          posts.slice().reverse().forEach(function (post) {
+            // Une tuile = une boîte qui contient le lien (vignette + titre).
+            var tile = document.createElement('div');
+            tile.className = 'tile';
+
+            // Le lien mène à page.html?id=3 : le "?id=3" dit à page.html quel article afficher.
+            var link = document.createElement('a');
+            link.href = 'page.html?id=' + post.id;
+
+            // La vignette est la première photo de l'article.
+            var img = document.createElement('img');
+            img.src = post.photos[0].src;
+            img.alt = post.title;
+
+            var caption = document.createElement('span');
+            caption.textContent = post.title;
+
+            link.appendChild(img);
+            link.appendChild(caption);
+            tile.appendChild(link);
+            grid.appendChild(tile);
+          });
+        })
+        .catch(function () {
+          // Si fetch échoue (typiquement : page ouverte sans Live Server).
+          document.getElementById('grid').textContent =
+            "Impossible de charger les articles. Ouvre le site avec Live Server dans VS Code.";
+        });
+
       // ---------- Caresses et paliers ----------
       // Chaque palier est un objet { } avec : nombre de caresses, image, texte.
       // Pour qu'un palier affiche une VIDÉO au lieu de l'image, écris video: 'nom.mp4'
       // à la place de image: '...' (comme pour le palier 75 ci-dessous).
       // Pour ajouter un palier : nouvelle ligne avant le ];  (et une virgule à la fin de la ligne d'avant).
       // Garde-les dans l'ordre croissant.
-      // CHEMINS MODIFIÉS : images/... pour les images, videos/... pour la vidéo.
       var moods = [
         { pets: 3,  image: 'images/photo6.jpg', text: "oue ..." },
         { pets: 10, image: 'images/purr.gif',   text: "Le chat ronronne..." },

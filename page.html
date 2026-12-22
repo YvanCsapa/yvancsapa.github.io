@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Blog de yvan</title>
+
+    <!-- style.css d'abord (style commun), puis page.css (mise en page des articles). -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/page.css">
+  </head>
+  <body>
+    <!-- Le titre est vide au départ : le script y écrit le titre de l'article. -->
+    <h1 id="post-title"></h1>
+
+    <p><a href="index.html">← Retour à l'accueil</a></p>
+
+    <!-- Message affiché seulement en cas de problème (article introuvable, Live Server absent...). -->
+    <p id="message"></p>
+
+    <div class="page-layout">
+
+      <!-- COLONNE DE GAUCHE : vide au départ, le script y ajoute les photos. -->
+      <div class="gallery" id="gallery"></div>
+
+      <!-- COLONNE DE DROITE : vide au départ, le script y ajoute les paragraphes. -->
+      <div class="description intro" id="description"></div>
+
+    </div>
+
+    <!-- LE VIEWER : caché par le CSS, il s'affiche quand le script lui ajoute la classe "visible".
+         Il est placé en dehors du reste de la page pour pouvoir la recouvrir entièrement. -->
+    <div id="lightbox">
+      <button id="lightbox-close" aria-label="Fermer">&times;</button>
+      <button id="lightbox-prev" aria-label="Image précédente">&#10094;</button>
+
+      <figure>
+        <img id="lightbox-img" alt="">
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+
+      <button id="lightbox-next" aria-label="Image suivante">&#10095;</button>
+    </div>
+
+    <script>
+      // ---------- 1. Quel article afficher ? ----------
+      // L'adresse ressemble à page.html?id=3. URLSearchParams lit ce qui suit le "?".
+      // params.get('id') renvoie "3" (du texte), Number() le transforme en nombre.
+      var params = new URLSearchParams(window.location.search);
+      var postId = Number(params.get('id'));
+
+      function showMessage(text) {
+        document.getElementById('message').textContent = text;
+      }
+
+      // ---------- 2. Charger la liste des articles ----------
+      fetch('data/posts.json', { cache: 'no-store' })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (posts) {
+          // find() parcourt la liste et renvoie le premier article dont l'id correspond.
+          var post = posts.find(function (p) {
+            return p.id === postId;
+          });
+
+          if (!post) {
+            showMessage("Cet article n'existe pas.");
+            return;
+          }
+
+          showPost(post);
+          setupViewer();
+        })
+        .catch(function () {
+          showMessage("Impossible de charger les articles. Ouvre le site avec Live Server dans VS Code.");
+        });
+
+      // ---------- 3. Construire la page à partir de l'article ----------
+      function showPost(post) {
+        document.title = post.title + ' - Blog de yvan';
+        document.getElementById('post-title').textContent = post.title;
+
+        // Photos : pour chacune, on crée une balise <img> et on l'ajoute à la galerie.
+        var gallery = document.getElementById('gallery');
+        post.photos.forEach(function (photo) {
+          var img = document.createElement('img');
+          img.src = photo.src;
+          img.alt = photo.alt;
+          gallery.appendChild(img);
+        });
+
+        // Texte : un <p> par paragraphe de la liste "text".
+        // textContent (et non innerHTML) : le texte est affiché tel quel, sans risque.
+        var description = document.getElementById('description');
+        post.text.forEach(function (paragraph) {
+          var p = document.createElement('p');
+          p.textContent = paragraph;
+          description.appendChild(p);
+        });
+      }
+
+      // ---------- 4. Le viewer d'images ----------
+      // Dans une fonction appelée APRÈS la création des photos :
+      // sinon querySelectorAll ne trouverait aucune image.
+      function setupViewer() {
+        var images = document.querySelectorAll('.gallery img');
+
+        var lightbox = document.getElementById('lightbox');
+        var lightboxImg = document.getElementById('lightbox-img');
+        var lightboxCaption = document.getElementById('lightbox-caption');
+
+        // Numéro de l'image actuellement affichée (on compte à partir de 0).
+        var current = 0;
+
+        function showImage(index) {
+          // Boucle infinie : après la dernière image on revient à la première, et inversement.
+          // Le "+ images.length" évite un résultat négatif quand on recule depuis la première.
+          current = (index + images.length) % images.length;
+
+          lightboxImg.src = images[current].src;
+          lightboxImg.alt = images[current].alt;
+          lightboxCaption.textContent = images[current].alt;   // La légende reprend le texte "alt".
+
+          lightbox.classList.add('visible');
+          document.body.style.overflow = 'hidden';   // Bloque le défilement derrière le viewer.
+        }
+
+        function closeLightbox() {
+          lightbox.classList.remove('visible');
+          document.body.style.overflow = '';
+        }
+
+        // Pour chaque image de la galerie, on ouvre le viewer sur son numéro au clic.
+        images.forEach(function (img, i) {
+          img.addEventListener('click', function () {
+            showImage(i);
+          });
+        });
+
+        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+        document.getElementById('lightbox-prev').addEventListener('click', function () {
+          showImage(current - 1);
+        });
+        document.getElementById('lightbox-next').addEventListener('click', function () {
+          showImage(current + 1);
+        });
+
+        // Un clic sur le fond sombre ferme le viewer.
+        // e.target = l'élément réellement cliqué : on ne ferme que si c'est le fond lui-même.
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) {
+            closeLightbox();
+          }
+        });
+
+        // Clavier : Échap ferme, flèches gauche/droite changent d'image.
+        document.addEventListener('keydown', function (e) {
+          if (!lightbox.classList.contains('visible')) {
+            return;
+          }
+
+          if (e.key === 'Escape') {
+            closeLightbox();
+          } else if (e.key === 'ArrowLeft') {
+            showImage(current - 1);
+          } else if (e.key === 'ArrowRight') {
+            showImage(current + 1);
+          }
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,3 +1,5 @@
+/* ===== PAGE ENTIÈRE ===== */
+
 body {
   background: linear-gradient(lightskyblue, plum);
   min-height: 100vh;               /* Le dégradé remplit toute la hauteur de la fenêtre. */
@@ -12,6 +14,9 @@ body.night {
   color: white;
 }
 
+
+/* ===== TITRE ===== */
+
 h1 {
   text-align: center;
   color: blue;
@@ -22,6 +27,9 @@ body.night h1 {
   color: lightcyan;                /* Titre éclairci la nuit pour rester lisible. */
 }
 
+
+/* ===== BOÎTE D'INTRODUCTION ===== */
+
 .intro {
   background-color: white;
   color: black;
@@ -30,6 +38,9 @@ body.night h1 {
   padding: 15px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.3);  /* Ombre douce : noir à 30 % d'opacité. */
 }
+
+
+/* ===== LIENS ===== */
 
 a {
   color: red;
@@ -40,13 +51,16 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
   font-family: Helvetica;
 }
 
-/* NOUVEAU : la rangée qui contient les deux blocs côte à côte.
-   display: flex = les enfants (chat-zone et chat-side) se placent sur la même ligne. */
+
+/* ===== RANGÉE DU CHAT (grille à 4 colonnes) ===== */
+
+/* La rangée qui contient les blocs côte à côte.
+   display: grid = les enfants se placent dans des colonnes. */
 .chat-row {
   display: grid;
   grid-template-columns: repeat(4, 1fr);  /* 4 colonnes égales. Change le 4 si tu en veux plus ou moins. */
-  align-items: center;
-  gap: 20px;
+  align-items: center;                    /* Centre les blocs verticalement. */
+  gap: 20px;                              /* Espace entre les colonnes. */
 }
 
 /* chat-zone occupe la colonne 1 (à gauche). */
@@ -55,24 +69,35 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
   text-align: left;
 }
 
-/* chat-side occupe la colonne 4 (à droite). Les colonnes 2 et 3 restent libres. */
+/* chat-extra occupe la colonne 2. Mets 3 pour le décaler. */
+.chat-extra {
+  grid-column: 2;
+}
+
+/* chat-side occupe la colonne 4 (à droite). La colonne 3 reste libre. */
 .chat-side {
   grid-column: 4;
   text-align: left;
-  position: relative;
-  left: 0px;     /* Remis à 0 : la colonne 4 le place déjà à droite. Ajuste si besoin. */
-  top: 0px;
+  position: relative;   /* Autorise à décaler le bloc depuis sa place normale. */
+  left: 0px;            /* Positif = vers la droite, négatif = vers la gauche. */
+  top: 0px;             /* Positif = vers le bas, négatif = vers le haut. */
 }
 
-/* NOUVEAU : taille de l'image de droite. Change 150px comme tu veux. */
+/* Taille de l'image de droite. Change 150px comme tu veux. */
 .chat-side img {
   width: 150px;
 }
+
+
+/* ===== LE CHAT ===== */
 
 #cat {
   width: 150px;
   cursor: pointer;                 /* Curseur en forme de main : on voit que c'est cliquable. */
 }
+
+
+/* ===== MESSAGE DES PALIERS ===== */
 
 /* Caché au départ. Le JavaScript ajoute la classe "visible" quand un palier est atteint. */
 #cat-mood {
@@ -94,6 +119,9 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
   border-radius: 8px;
 }
 
+
+/* ===== GRILLE D'IMAGES CLIQUABLES ===== */
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);  /* 3 colonnes égales. Mets 2 pour des images plus grandes. */
@@ -111,4 +139,40 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
 
 .grid img:hover {
   transform: scale(1.05);          /* Grossit de 5 % au survol. */
+}
+
+
+/* ===== TUILES (une par article) ===== */
+
+.tile a {
+  display: block;
+  text-decoration: none;
+}
+
+.tile span {
+  display: block;
+  text-align: center;
+  margin-top: 4px;
+}
+
+
+/* ===== FORMULAIRE (utilisé par admin.html) ===== */
+
+/* Les champs s'empilent et prennent toute la largeur de la boîte. */
+#post-form label {
+  display: block;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+#post-form input[type="text"],
+#post-form textarea {
+  width: 100%;
+  box-sizing: border-box;          /* Le padding est compris dans la largeur : pas de débordement. */
+  padding: 8px;
+  font-family: inherit;            /* Même police que le reste du site. */
+}
+
+#post-form button {
+  margin-top: 15px;
 }

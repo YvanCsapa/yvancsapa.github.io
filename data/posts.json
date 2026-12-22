@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "title": "CC",
+    "text": [
+      "blablabla"
+    ],
+    "photos": [
+      {
+        "src": "images/posts/post-1/photo-1.jpg",
+        "alt": "CC - photo 1"
+      },
+      {
+        "src": "images/posts/post-1/photo-2.jpg",
+        "alt": "CC - photo 2"
+      },
+      {
+        "src": "images/posts/post-1/photo-3.jpg",
+        "alt": "CC - photo 3"
+      },
+      {
+        "src": "images/posts/post-1/photo-4.jpg",
+        "alt": "CC - photo 4"
+      }
+    ]
+  }
+]
