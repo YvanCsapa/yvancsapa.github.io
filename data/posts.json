@@ -23,5 +23,30 @@
         "alt": "Éclipse 2026 - photo 4"
       }
     ]
+  },
+  {
+    "id": 2,
+    "title": "Oiseaux",
+    "text": [
+      "pleins de piafs"
+    ],
+    "photos": [
+      {
+        "src": "images/posts/post-2/photo-1.jpg",
+        "alt": "Oiseaux - photo 1"
+      },
+      {
+        "src": "images/posts/post-2/photo-2.jpg",
+        "alt": "Oiseaux - photo 2"
+      },
+      {
+        "src": "images/posts/post-2/photo-3.jpg",
+        "alt": "Oiseaux - photo 3"
+      },
+      {
+        "src": "images/posts/post-2/photo-4.jpg",
+        "alt": "Oiseaux - photo 4"
+      }
+    ]
   }
 ]
