@@ -6,67 +6,91 @@
     <title>Blog de yvan</title>
     <link rel="stylesheet" href="css/style.css">
   </head>
-  <body>
-    <h1>Blog de yvan</h1>
 
-    <!-- Paragraphe vide : le JavaScript y écrit une salutation (on le retrouve grâce à son id). -->
-    <p id="greeting"></p>
+  <!-- NOUVEAU : class="home" permet au CSS d'élargir SEULEMENT cette page
+       (page.html et admin.html gardent leur largeur). -->
+  <body class="home">
 
-    <!-- onclick="changeSky()" : au clic, on exécute la fonction changeSky() du script. -->
-    <button onclick="changeSky()">Switch day and night</button>
+    <!-- NOUVEAU : "layout" est la boîte à 3 colonnes : gauche | milieu | droite. -->
+    <div class="layout">
 
-    <div class="intro">
-      <!-- target="_blank" ouvre dans un nouvel onglet, rel="noopener" est une sécurité pour ça. -->
-      <p> CC <a href="https://youtu.be/_Hqtc1B0adM" target="_blank" rel="noopener">clique ici c'est pas un scam</a> tkt.</p>
+      <!-- NOUVEAU : zone de gauche, vide pour l'instant.
+           <aside> = contenu "à côté" du contenu principal. -->
+      <aside class="side side-left">
+      </aside>
+
+      <!-- NOUVEAU : zone du milieu. Tout ton contenu actuel est ici, inchangé.
+           <main> = le contenu principal de la page. -->
+      <main class="center">
+
+        <h1>Blog de yvan</h1>
+
+        <!-- Paragraphe vide : le JavaScript y écrit une salutation (on le retrouve grâce à son id). -->
+        <p id="greeting"></p>
+
+        <!-- onclick="changeSky()" : au clic, on exécute la fonction changeSky() du script. -->
+        <button onclick="changeSky()">Switch day and night</button>
+
+        <div class="intro">
+          <!-- target="_blank" ouvre dans un nouvel onglet, rel="noopener" est une sécurité pour ça. -->
+          <p> CC <a href="https://youtu.be/_Hqtc1B0adM" target="_blank" rel="noopener">clique ici c'est pas un scam</a> tkt.</p>
+        </div>
+
+        <!-- Le "chat-row" est la boîte qui contient les blocs côte à côte.
+             Le CSS (display: grid) les place dans des colonnes. -->
+        <div class="chat-row">
+
+          <!-- Bloc de gauche : le titre, le chat et le compteur. -->
+          <div class="chat-zone">
+            <h3>Caresse le chat</h3>
+
+            <!-- Chaque clic sur l'image exécute petCat(). -->
+            <img src="images/A.gif" alt="The Neocities cat" id="cat" onclick="petCat()">
+
+            <p>Cat pets: <span id="pet-count">0</span></p>
+          </div>
+
+          <div class="chat-extra">
+            <p>Mon nouveau truc</p>
+          </div>
+
+          <!-- Bloc de droite. -->
+          <div class="chat-side">
+            <h3>Caresse le chat</h3>
+            <img src="images/photo1.jpg" alt="Description de l'image">
+            <p>200k à Laperousse.</p>
+          </div>
+
+        </div>
+
+        <!-- Boîte des paliers, cachée par le CSS jusqu'au premier palier.
+             Elle contient une image ET une vidéo : le JavaScript montre l'une ou l'autre selon le palier.
+             La vidéo est cachée ici directement (style="display: none;") pour qu'elle ne
+             s'affiche jamais au départ. controls = boutons lecture/pause/volume. -->
+        <div id="cat-mood">
+          <img id="mood-image" alt="">
+          <video id="mood-video" controls style="display: none;"></video>
+          <p id="mood-text"></p>
+        </div>
+
+        <h2>Explore</h2>
+
+        <!-- La grille est vide au départ : le script y ajoute une image cliquable par article
+             de data/posts.json. Pour ajouter un article, tu passes par admin.html. -->
+        <div class="grid" id="grid"></div>
+
+        <p>Today is <span id="today"></span>.</p>
+
+      </main>
+
+      <!-- NOUVEAU : zone de droite, vide pour l'instant. -->
+      <aside class="side side-right">
+      </aside>
+
     </div>
 
-    <!-- Le "chat-row" est la boîte qui contient les blocs côte à côte.
-         Le CSS (display: grid) les place dans des colonnes. -->
-    <div class="chat-row">
-
-      <!-- Bloc de gauche : le titre, le chat et le compteur. -->
-      <div class="chat-zone">
-        <h3>Caresse le chat</h3>
-
-        <!-- Chaque clic sur l'image exécute petCat(). -->
-        <img src="images/A.gif" alt="The Neocities cat" id="cat" onclick="petCat()">
-
-        <p>Cat pets: <span id="pet-count">0</span></p>
-      </div>
-
-      <div class="chat-extra">
-        <p>Mon nouveau truc</p>
-      </div>
-
-      <!-- Bloc de droite. -->
-      <div class="chat-side">
-        <h3>Caresse le chat</h3>
-        <img src="images/photo1.jpg" alt="Description de l'image">
-        <p>200k à Laperousse.</p>
-      </div>
-
-    </div>
-
-    <!-- Boîte des paliers, cachée par le CSS jusqu'au premier palier.
-         Elle contient une image ET une vidéo : le JavaScript montre l'une ou l'autre selon le palier.
-         La vidéo est cachée ici directement (style="display: none;") pour qu'elle ne
-         s'affiche jamais au départ. controls = boutons lecture/pause/volume. -->
-    <div id="cat-mood">
-      <img id="mood-image" alt="">
-      <video id="mood-video" controls style="display: none;"></video>
-      <p id="mood-text"></p>
-    </div>
-
-    <h2>Explore</h2>
-
-    <!-- La grille est vide au départ : le script y ajoute une tuile par article de data/posts.json.
-         Pour ajouter un article, tu n'écris rien ici : tu passes par admin.html. -->
-    <div class="grid" id="grid"></div>
-
-    <p>Today is <span id="today"></span>.</p>
-
-    <!-- Le script est en bas du body : il doit venir APRÈS les éléments qu'il utilise,
-         sinon il ne les trouve pas. -->
+    <!-- Le script reste en bas du body, APRÈS tous les éléments qu'il utilise,
+         sinon il ne les trouve pas. Il est en dehors du layout : il n'affiche rien lui-même. -->
     <script>
       // ---------- Salutation aléatoire ----------
       var greetings = [
@@ -116,9 +140,7 @@
 
           // On affiche le plus récent en premier : reverse() inverse l'ordre de la liste.
           posts.slice().reverse().forEach(function (post) {
-                      // Le lien mène à page.html?id=3 : le "?id=3" dit à page.html quel article afficher.
-            // Plus de boîte "tile" ni de titre : la grille reçoit directement les liens,
-            // comme au tout début (un lien + une image par article).
+            // Le lien mène à page.html?id=3 : le "?id=3" dit à page.html quel article afficher.
             var link = document.createElement('a');
             link.href = 'page.html?id=' + post.id;
 
