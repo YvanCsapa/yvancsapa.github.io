@@ -1,26 +1,26 @@
 [
   {
     "id": 1,
-    "title": "CC",
+    "title": "Éclipse 2026",
     "text": [
-      "blablabla"
+      "Au lac de Brénilis"
     ],
     "photos": [
       {
         "src": "images/posts/post-1/photo-1.jpg",
-        "alt": "CC - photo 1"
+        "alt": "Éclipse 2026 - photo 1"
       },
       {
         "src": "images/posts/post-1/photo-2.jpg",
-        "alt": "CC - photo 2"
+        "alt": "Éclipse 2026 - photo 2"
       },
       {
         "src": "images/posts/post-1/photo-3.jpg",
-        "alt": "CC - photo 3"
+        "alt": "Éclipse 2026 - photo 3"
       },
       {
         "src": "images/posts/post-1/photo-4.jpg",
-        "alt": "CC - photo 4"
+        "alt": "Éclipse 2026 - photo 4"
       }
     ]
   }
