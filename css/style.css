@@ -142,20 +142,6 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
 }
 
 
-/* ===== TUILES (une par article) ===== */
-
-.tile a {
-  display: block;
-  text-decoration: none;
-}
-
-.tile span {
-  display: block;
-  text-align: center;
-  margin-top: 4px;
-}
-
-
 /* ===== FORMULAIRE (utilisé par admin.html) ===== */
 
 /* Les champs s'empilent et prennent toute la largeur de la boîte. */

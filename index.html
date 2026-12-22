@@ -116,26 +116,20 @@
 
           // On affiche le plus récent en premier : reverse() inverse l'ordre de la liste.
           posts.slice().reverse().forEach(function (post) {
-            // Une tuile = une boîte qui contient le lien (vignette + titre).
-            var tile = document.createElement('div');
-            tile.className = 'tile';
-
-            // Le lien mène à page.html?id=3 : le "?id=3" dit à page.html quel article afficher.
+                      // Le lien mène à page.html?id=3 : le "?id=3" dit à page.html quel article afficher.
+            // Plus de boîte "tile" ni de titre : la grille reçoit directement les liens,
+            // comme au tout début (un lien + une image par article).
             var link = document.createElement('a');
             link.href = 'page.html?id=' + post.id;
 
             // La vignette est la première photo de l'article.
+            // alt = texte lu par les lecteurs d'écran, il n'est pas affiché à l'écran.
             var img = document.createElement('img');
             img.src = post.photos[0].src;
             img.alt = post.title;
 
-            var caption = document.createElement('span');
-            caption.textContent = post.title;
-
             link.appendChild(img);
-            link.appendChild(caption);
-            tile.appendChild(link);
-            grid.appendChild(tile);
+            grid.appendChild(link);
           });
         })
         .catch(function () {
