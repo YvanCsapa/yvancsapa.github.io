@@ -7,19 +7,31 @@
     <link rel="stylesheet" href="css/style.css">
   </head>
 
-  <!-- NOUVEAU : class="home" permet au CSS d'élargir SEULEMENT cette page
+  <!-- class="home" permet au CSS d'élargir SEULEMENT cette page
        (page.html et admin.html gardent leur largeur). -->
   <body class="home">
 
-    <!-- NOUVEAU : "layout" est la boîte à 3 colonnes : gauche | milieu | droite. -->
+    <!-- "layout" est la boîte à 3 colonnes : gauche | milieu | droite.
+         Chaque colonne défile toute seule (voir le CSS). -->
     <div class="layout">
 
-      <!-- NOUVEAU : zone de gauche, vide pour l'instant.
+      <!-- Zone de gauche : une pile d'images que tu nommes toi-même.
+           Pour ajouter une image : copie une ligne <img ...> et change le nom du fichier.
+           Pour changer l'ordre : déplace les lignes.
            <aside> = contenu "à côté" du contenu principal. -->
       <aside class="side side-left">
+        <div class="side-gallery">
+          <!-- src = chemin du fichier (mets tes images dans images/galerie/).
+               alt = courte description (lue par les lecteurs d'écran, affichée si l'image est absente). -->
+          <img src="images/galerie/image1.jpg" alt="Description de l'image 1" loading="lazy">
+          <img src="images/galerie/image2.jpg" alt="Description de l'image 2" loading="lazy">
+          <img src="images/galerie/image3.jpg" alt="Description de l'image 3" loading="lazy">
+          <img src="images/galerie/image4.jpg" alt="Description de l'image 4" loading="lazy">
+          <img src="images/galerie/image5.jpg" alt="Description de l'image 5" loading="lazy">
+        </div>
       </aside>
 
-      <!-- NOUVEAU : zone du milieu. Tout ton contenu actuel est ici, inchangé.
+      <!-- Zone du milieu : le contenu principal.
            <main> = le contenu principal de la page. -->
       <main class="center">
 
@@ -83,7 +95,7 @@
 
       </main>
 
-      <!-- NOUVEAU : zone de droite, vide pour l'instant. -->
+      <!-- Zone de droite, vide pour l'instant. -->
       <aside class="side side-right">
       </aside>
 

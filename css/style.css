@@ -163,6 +163,7 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
   margin-top: 15px;
 }
 
+
 /* ===== PAGE D'ACCUEIL EN 3 ZONES ===== */
 
 /* La page d'accueil est plus large que les autres (1430 px au lieu de 600 px).
@@ -217,6 +218,26 @@ body.home {
    (par exemple un titre de zone), utilise sticky : il se fige en haut de LA COLONNE :
    position: sticky;
    top: 0;                                                                 */
+
+
+/* ===== IMAGES DE LA COLONNE DE GAUCHE ===== */
+
+/* Chaque image de la pile : pleine largeur de la colonne, l'une sous l'autre.
+   La colonne défile toute seule grâce aux règles ".side" ci-dessus. */
+.side-gallery img {
+  display: block;                  /* Une image par ligne, sans espace parasite en dessous. */
+  width: 30%;
+  box-sizing: border-box;          /* La bordure est comprise dans la largeur : pas de débordement. */
+  aspect-ratio: 1 / 1;             /* Format carré, comme les vignettes de "Explore".
+                                      Supprime cette ligne ET la suivante pour garder le format d'origine. */
+  object-fit: cover;               /* Recadre sans déformer. */
+  border-radius: 8px;
+  border: 2px solid darkslateblue;
+  margin-bottom: 10px;             /* Espace entre les images. */
+}
+
+
+/* ===== SUR ÉCRAN ÉTROIT ===== */
 
 /* Sur écran de moins de 1100 px, il n'y a plus la place pour 3 colonnes :
    on garde seulement le milieu, qui redéfile avec la page comme avant. */
