@@ -186,7 +186,7 @@ body.home {
                                    /* IMPORTANT pour le défilement : la ligne fait exactement la hauteur
                                       de la boîte. Sans ça, la grille grandirait avec le contenu et
                                       aucune colonne ne défilerait. */
-  column-gap: 40px;                /* Espace entre les 3 zones, à l'horizontale. */
+  column-gap: 80px;                /* Espace entre les 3 zones, à l'horizontale. */
   justify-content: center;         /* Centre l'ensemble si l'écran est plus large que la page. */
 
   height: 100vh;                   /* La boîte fait la hauteur de l'écran : la PAGE ne défile plus.
@@ -222,19 +222,85 @@ body.home {
 
 /* ===== IMAGES DE LA COLONNE DE GAUCHE ===== */
 
-/* Chaque image de la pile : pleine largeur de la colonne, l'une sous l'autre.
-   La colonne défile toute seule grâce aux règles ".side" ci-dessus. */
+/* RÉGLAGES : change seulement les valeurs de ce bloc, toutes les images suivent.
+   Ce sont des "variables CSS" : on les écrit une fois ici (--nom: valeur;)
+   et on les utilise plus bas avec var(--nom). */
+.side-gallery {
+  --img-width: 100%;               /* LARGEUR : 100% = toute la colonne, 70% = plus petit, 200px = taille fixe. */
+  --img-ratio: 1 / 1;              /* FORME : 1 / 1 carré, 4 / 3 horizontal, 3 / 4 portrait, 16 / 9 large,
+                                      auto = format d'origine de la photo. */
+  --img-fit: cover;                /* cover = recadre pour remplir. contain = image entière, sans recadrage. */
+  --img-align: auto;               /* auto = centré (visible si la largeur est inférieure à 100%), 0 = collé à gauche. */
+  --img-gap: 10px;                 /* ESPACE entre les images. */
+  --img-radius: 8px;               /* COINS : 0 = droits, 50% = ronds (si l'image est carrée). */
+  --img-border: 2px solid darkslateblue;   /* CADRE : "none" pour le supprimer. */
+}
+
+/* La règle qui applique les réglages ci-dessus : tu n'as normalement pas à la modifier. */
 .side-gallery img {
   display: block;                  /* Une image par ligne, sans espace parasite en dessous. */
-  width: 30%;
   box-sizing: border-box;          /* La bordure est comprise dans la largeur : pas de débordement. */
-  aspect-ratio: 1 / 1;             /* Format carré, comme les vignettes de "Explore".
-                                      Supprime cette ligne ET la suivante pour garder le format d'origine. */
-  object-fit: cover;               /* Recadre sans déformer. */
-  border-radius: 8px;
-  border: 2px solid darkslateblue;
-  margin-bottom: 10px;             /* Espace entre les images. */
+  width: var(--img-width);
+  aspect-ratio: var(--img-ratio);
+  object-fit: var(--img-fit);
+  margin-inline: var(--img-align); /* Marges à gauche ET à droite : "auto" centre l'image. */
+  margin-bottom: var(--img-gap);
+  border-radius: var(--img-radius);
+  border: var(--img-border);
 }
+
+/* FORMATS PRÊTS À L'EMPLOI : on les applique à une image avec cls: 'nom' dans la liste du script
+   (dans index.html). Chacun change seulement un ou deux réglages pour CETTE image. */
+
+.side-gallery img.petite {
+  --img-width: 60%;                /* Image plus petite, centrée dans la colonne. */
+}
+
+.side-gallery img.moyenne {
+  --img-width: 80%;
+}
+
+.side-gallery img.large {
+  --img-ratio: 16 / 9;             /* Rectangle horizontal, pleine largeur. */
+}
+
+.side-gallery img.portrait {
+  --img-ratio: 3 / 4;              /* Rectangle vertical. */
+}
+
+.side-gallery img.originale {
+  --img-ratio: auto;               /* Garde le format de la photo, sans la recadrer. */
+  --img-fit: contain;
+}
+
+.side-gallery img.sans-cadre {
+  --img-border: none;
+  --img-radius: 0;
+}
+
+/* ===== INFO-BULLE (description de l'image survolée) ===== */
+
+/* Cachée au départ. Le script ajoute la classe "visible" pour l'afficher. */
+#tooltip {
+  display: none;
+  position: fixed;                 /* Positionnée par rapport à la fenêtre : suit la souris. */
+  z-index: 2000;                   /* Passe au-dessus de tout le reste. */
+  max-width: 250px;                /* Les longues descriptions passent à la ligne. */
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.85); /* Fond noir à 85 % d'opacité. */
+  color: white;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  pointer-events: none;            /* IMPORTANT : la souris "traverse" la bulle.
+                                      Sans ça, la bulle passerait sous la souris et clignoterait. */
+}
+
+#tooltip.visible {
+  display: block;
+}
+
+/* Pour créer ton propre format : copie une règle ci-dessus, change le nom après le point
+   et les valeurs, puis écris cls: 'ton-nom' dans la liste du script. */
 
 
 /* ===== SUR ÉCRAN ÉTROIT ===== */
