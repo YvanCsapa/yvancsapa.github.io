@@ -48,5 +48,50 @@
         "alt": "Oiseaux - photo 4"
       }
     ]
+  },
+  {
+    "id": 3,
+    "title": "Vélo dans le pays bigouden",
+    "text": [
+      "De pont-l'abbé au guilvinec, en passant pas lesconil"
+    ],
+    "photos": [
+      {
+        "src": "images/posts/post-3/photo-1.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 1"
+      },
+      {
+        "src": "images/posts/post-3/photo-2.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 2"
+      },
+      {
+        "src": "images/posts/post-3/photo-3.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 3"
+      },
+      {
+        "src": "images/posts/post-3/photo-4.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 4"
+      },
+      {
+        "src": "images/posts/post-3/photo-5.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 5"
+      },
+      {
+        "src": "images/posts/post-3/photo-6.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 6"
+      },
+      {
+        "src": "images/posts/post-3/photo-7.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 7"
+      },
+      {
+        "src": "images/posts/post-3/photo-8.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 8"
+      },
+      {
+        "src": "images/posts/post-3/photo-9.jpg",
+        "alt": "Vélo dans le pays bigouden - photo 9"
+      }
+    ]
   }
 ]
