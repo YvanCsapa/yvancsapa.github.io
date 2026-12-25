@@ -129,6 +129,8 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
 }
 
 .grid img {
+  box-sizing: border-box;          /* La bordure est comprise dans la largeur : plus de débordement
+                                      (c'était la cause de la barre de défilement horizontale). */
   width: 100%;
   aspect-ratio: 1 / 1;             /* Vignettes carrées... */
   object-fit: cover;               /* ...recadrées plutôt que déformées. */
@@ -186,7 +188,7 @@ body.home {
                                    /* IMPORTANT pour le défilement : la ligne fait exactement la hauteur
                                       de la boîte. Sans ça, la grille grandirait avec le contenu et
                                       aucune colonne ne défilerait. */
-  column-gap: 80px;                /* Espace entre les 3 zones, à l'horizontale. */
+  column-gap: 40px;                /* Espace entre les 3 zones, à l'horizontale. */
   justify-content: center;         /* Centre l'ensemble si l'écran est plus large que la page. */
 
   height: 100vh;                   /* La boîte fait la hauteur de l'écran : la PAGE ne défile plus.
@@ -204,6 +206,14 @@ body.home {
   overscroll-behavior: contain;    /* Quand on arrive en bas d'une colonne, la molette ne se met pas
                                       à faire défiler une autre zone ou la page. */
   scrollbar-width: thin;           /* Barre de défilement plus fine (Chrome, Edge, Firefox). */
+}
+
+/* La colonne du milieu : jamais de défilement horizontal.
+   Le padding laisse la place au zoom des vignettes sur les bords,
+   sinon elles seraient rognées en grossissant. */
+.center {
+  overflow-x: hidden;
+  padding: 0 10px;
 }
 
 /* Les deux côtés. Le cadre en pointillés sert seulement à VOIR les zones pendant que tu
@@ -278,6 +288,10 @@ body.home {
   --img-radius: 0;
 }
 
+/* Pour créer ton propre format : copie une règle ci-dessus, change le nom après le point
+   et les valeurs, puis écris cls: 'ton-nom' dans la liste du script. */
+
+
 /* ===== INFO-BULLE (description de l'image survolée) ===== */
 
 /* Cachée au départ. Le script ajoute la classe "visible" pour l'afficher. */
@@ -299,9 +313,6 @@ body.home {
   display: block;
 }
 
-/* Pour créer ton propre format : copie une règle ci-dessus, change le nom après le point
-   et les valeurs, puis écris cls: 'ton-nom' dans la liste du script. */
-
 
 /* ===== SUR ÉCRAN ÉTROIT ===== */
 
@@ -316,7 +327,8 @@ body.home {
   }
 
   .center {
-    overflow-y: visible;           /* Le milieu ne défile plus tout seul : c'est la page qui défile. */
+    overflow: visible;             /* Le milieu ne défile plus tout seul : c'est la page qui défile. */
+    padding: 0;
   }
 
   .side {

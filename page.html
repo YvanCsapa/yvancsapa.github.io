@@ -13,6 +13,9 @@
     <!-- Le titre est vide au départ : le script y écrit le titre de l'article. -->
     <h1 id="post-title"></h1>
 
+    <!-- La date de l'article : vide au départ, le script l'écrit. -->
+    <p id="post-date"></p>
+
     <p><a href="index.html">← Retour à l'accueil</a></p>
 
     <!-- Message affiché seulement en cas de problème (article introuvable, Live Server absent...). -->
@@ -80,6 +83,16 @@
       function showPost(post) {
         document.title = post.title + ' - Blog de yvan';
         document.getElementById('post-title').textContent = post.title;
+
+        // La date, écrite en toutes lettres : "25 décembre 2026".
+        // On découpe "2026-12-25" soi-même plutôt que de passer le texte à new Date() directement,
+        // ce qui évite un décalage d'un jour selon le fuseau horaire.
+        if (post.date) {
+          var parts = post.date.split('-');   // ["2026", "12", "25"]
+          document.getElementById('post-date').textContent =
+            new Date(parts[0], parts[1] - 1, parts[2])   // Les mois comptent à partir de 0.
+              .toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
 
         // Photos : pour chacune, on crée une balise <img> et on l'ajoute à la galerie.
         var gallery = document.getElementById('gallery');
