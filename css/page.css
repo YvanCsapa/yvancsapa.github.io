@@ -30,7 +30,7 @@ body {
 }
 
 .gallery img {
-  box-sizing: border-box;          /* AJOUT : la bordure est comprise dans la largeur, pas de débordement. */
+  box-sizing: border-box;          /* La bordure est comprise dans la largeur, pas de débordement. */
   width: 100%;                     /* Chaque image remplit la largeur de la colonne. */
   border-radius: 8px;
   border: 2px solid darkslateblue;

@@ -168,12 +168,16 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
 
 /* ===== PAGE D'ACCUEIL EN 3 ZONES ===== */
 
-/* La page d'accueil est plus large que les autres (1430 px au lieu de 600 px).
-   "body.home" est plus précis que "body", donc cette règle gagne, mais seulement sur l'accueil.
-   Formule : 2 x largeur d'un côté + 600 (milieu) + 2 x écart + 30 (marges du padding).
-   Ici : 2 x 360 + 600 + 2 x 40 + 30 = 1430. Si tu changes un chiffre plus bas, recalcule. */
+/* La page d'accueil est plus large que les autres.
+   "body.home" est plus précis que "body", donc cette règle gagne, mais seulement sur l'accueil. */
 body.home {
-  max-width: 1430px;
+  --side-gap: 100px;               /* ÉCART entre chaque côté et le milieu. C'est LE chiffre à changer.
+                                      Avant : 40px. Plus il est grand, plus les côtés s'éloignent du centre.
+                                      (Variable CSS : écrite une fois ici, lue ailleurs avec var(--side-gap).) */
+
+  /* La largeur de la page se recalcule toute seule :
+     2 côtés de 360 px + le milieu de 600 px + 2 écarts + 30 px de marges. */
+  max-width: calc(2 * 360px + 600px + 2 * var(--side-gap) + 30px);
   padding: 0 15px;                 /* Petite marge pour ne pas coller aux bords de l'écran. */
 }
 
@@ -188,7 +192,7 @@ body.home {
                                    /* IMPORTANT pour le défilement : la ligne fait exactement la hauteur
                                       de la boîte. Sans ça, la grille grandirait avec le contenu et
                                       aucune colonne ne défilerait. */
-  column-gap: 40px;                /* Espace entre les 3 zones, à l'horizontale. */
+  column-gap: var(--side-gap);     /* Espace entre les 3 zones : lit la valeur définie dans body.home. */
   justify-content: center;         /* Centre l'ensemble si l'écran est plus large que la page. */
 
   height: 100vh;                   /* La boîte fait la hauteur de l'écran : la PAGE ne défile plus.
@@ -223,6 +227,11 @@ body.home {
   border-radius: 12px;
   padding: 10px;
 }
+
+/* Pour décaler UN SEUL côté (au lieu de changer --side-gap pour les deux), décommente :
+   .side-left  { position: relative; left: -50px; }   négatif = vers la gauche
+   .side-right { position: relative; left: 50px; }    positif = vers la droite
+   Attention : sur un écran étroit, ça peut faire sortir la colonne de l'écran. */
 
 /* Pour mettre un élément qui reste visible à l'intérieur d'une colonne qui défile
    (par exemple un titre de zone), utilise sticky : il se fige en haut de LA COLONNE :
@@ -316,9 +325,11 @@ body.home {
 
 /* ===== SUR ÉCRAN ÉTROIT ===== */
 
-/* Sur écran de moins de 1100 px, il n'y a plus la place pour 3 colonnes :
-   on garde seulement le milieu, qui redéfile avec la page comme avant. */
-@media (max-width: 1100px) {
+/* Quand l'écran est trop étroit pour 3 colonnes, on garde seulement le milieu,
+   qui redéfile avec la page comme avant.
+   Règle pour le seuil : 600 + 2 x --side-gap + 450. Avec 100px d'écart : 1250px.
+   Si tu changes --side-gap, change aussi ce chiffre. */
+@media (max-width: 1250px) {
   .layout {
     grid-template-columns: 1fr;
     grid-template-rows: none;      /* On annule la hauteur imposée. */
