@@ -15,11 +15,22 @@
          Chaque colonne défile toute seule (voir le CSS). -->
     <div class="layout">
 
-      <!-- Zone de gauche : une pile d'images rangées dans le dossier images/galerie/.
-           La boîte est vide ici : le script (en bas) y ajoute les images de ta liste.
+      <!-- Zone de gauche, COUPÉE EN DEUX : un bloc en haut et un bloc en bas.
+           Chaque bloc ("pane") défile indépendamment de l'autre.
+           Les boîtes sont vides ici : le script (en bas) y ajoute les images de chaque liste.
            <aside> = contenu "à côté" du contenu principal. -->
       <aside class="side side-left">
-        <div class="side-gallery" id="side-gallery"></div>
+
+        <!-- BLOC DU HAUT : la nouvelle galerie, que tu remplis au fur et à mesure. -->
+        <div class="pane pane-top">
+          <div class="side-gallery" id="gallery-top"></div>
+        </div>
+
+        <!-- BLOC DU BAS : la galerie qui existait déjà. -->
+        <div class="pane pane-bottom">
+          <div class="side-gallery" id="gallery-bottom"></div>
+        </div>
+
       </aside>
 
       <!-- Zone du milieu : le contenu principal.
@@ -195,31 +206,12 @@
             "Impossible de charger les articles. Ouvre le site avec Live Server dans VS Code.";
         });
 
-      // ---------- Images de la colonne de gauche ----------
-      // Le dossier où sont rangées ces images (écrit une seule fois).
-      // Elles sont séparées des images du chat (images/) et des articles (images/posts/).
-      var galleryFolder = 'images/galerie/';
+      // ---------- Images de la colonne de gauche (2 blocs : haut et bas) ----------
 
-      // RÉGLAGES DE L'ALÉATOIRE
+      // RÉGLAGES DE L'ALÉATOIRE (valables pour les deux blocs)
       var galleryRandom = true;    // true = ordre aléatoire à chaque visite. false = ordre de la liste.
-      var galleryCount = 0;        // Combien d'images afficher. 0 = toutes.
+      var galleryCount = 0;        // Combien d'images afficher dans CHAQUE bloc. 0 = toutes.
                                    // Exemple : 6 = en afficher 6, choisies au hasard dans la liste.
-                                   // (Utile si ta liste devient longue : la page reste légère.)
-
-      // Ta liste d'images. Pour en ajouter : une nouvelle ligne avant le ];
-      // (et une virgule à la fin de la ligne d'avant).
-      //   file = nom du fichier dans le dossier (majuscules et extension comprises)
-      //   alt  = courte description (affichée dans l'info-bulle au survol)
-      //   cls  = (facultatif) un format prêt à l'emploi défini dans le CSS :
-      //          'large', 'petite', 'moyenne', 'portrait', 'originale', 'sans-cadre'
-      //          On peut en combiner plusieurs : cls: 'portrait sans-cadre'
-      var galleryImages = [
-        { file: 'image1.jpg', alt: "Description de l'image 1" },
-        { file: 'image2.jpg', alt: "Description de l'image 2", cls: 'large' },
-        { file: 'image3.jpg', alt: "Description de l'image 3", cls: 'petite' },
-        { file: 'image4.jpg', alt: "Description de l'image 4", cls: 'portrait' },
-        { file: 'image5.jpg', alt: "Description de l'image 5" }
-      ];
 
       // Mélange une liste (méthode de Fisher-Yates).
       // On parcourt de la fin vers le début, et on échange chaque élément avec un autre
@@ -236,25 +228,62 @@
         return copy;
       }
 
-      // La liste à afficher : mélangée ou non, puis coupée au nombre voulu.
-      var shown = galleryRandom ? shuffle(galleryImages) : galleryImages;
-      if (galleryCount > 0) {
-        shown = shown.slice(0, galleryCount);   // slice(0, 6) = garde les 6 premiers.
+      // Remplit une boîte avec des images. Cette fonction sert pour les DEUX blocs :
+      //   boxId  = l'id de la boîte à remplir (gallery-top ou gallery-bottom)
+      //   folder = le dossier où sont rangées les images de ce bloc
+      //   images = la liste d'images de ce bloc
+      function fillGallery(boxId, folder, images) {
+        var box = document.getElementById(boxId);
+
+        // La liste à afficher : mélangée ou non, puis coupée au nombre voulu.
+        var list = galleryRandom ? shuffle(images) : images;
+        if (galleryCount > 0) {
+          list = list.slice(0, galleryCount);   // slice(0, 6) = garde les 6 premiers.
+        }
+
+        // Pour chaque élément, on crée une balise <img> et on l'ajoute à la boîte.
+        list.forEach(function (item) {
+          var img = document.createElement('img');
+          img.src = folder + item.file;         // On colle le dossier et le nom du fichier.
+          img.alt = item.alt;
+          img.loading = 'lazy';                 // Chargement au fur et à mesure du défilement.
+          if (item.cls) {
+            img.className = item.cls;           // Applique le format choisi, s'il y en a un.
+          }
+          box.appendChild(img);
+        });
       }
 
-      var galleryBox = document.getElementById('side-gallery');
+      // Les listes. Pour ajouter une image : une nouvelle ligne avant le ];
+      // (et une virgule à la fin de la ligne d'avant).
+      //   file = nom du fichier dans le dossier (majuscules et extension comprises)
+      //   alt  = courte description (affichée dans l'info-bulle au survol)
+      //   cls  = (facultatif) un format prêt à l'emploi défini dans le CSS :
+      //          'large', 'petite', 'moyenne', 'portrait', 'originale', 'sans-cadre'
+      //          On peut en combiner plusieurs : cls: 'portrait sans-cadre'
+      // Une liste vide [] est possible : le bloc reste simplement vide.
 
-      // Pour chaque élément à afficher, on crée une balise <img> et on l'ajoute à la colonne.
-      shown.forEach(function (item) {
-        var img = document.createElement('img');
-        img.src = galleryFolder + item.file;   // On colle le dossier et le nom du fichier.
-        img.alt = item.alt;
-        img.loading = 'lazy';                  // Chargement au fur et à mesure du défilement.
-        if (item.cls) {
-          img.className = item.cls;            // Applique le format choisi, s'il y en a un.
-        }
-        galleryBox.appendChild(img);
-      });
+      // BLOC DU HAUT : à remplir au fur et à mesure.
+      var topFolder = 'images/galerie-haut/';
+      var topImages = [
+        { file: 'haut1.png', alt: "Description de l'image du haut 1" },
+        { file: 'haut2.png', alt: "Description de l'image du haut 2", cls: 'originale' },
+        { file: 'haut3.png', alt: "Description de l'image du haut 3", cls: 'originale'  }
+      ];
+
+      // BLOC DU BAS : la galerie qui existait déjà.
+      var bottomFolder = 'images/galerie/';
+      var bottomImages = [
+        { file: 'image1.jpg', alt: "Description de l'image 1" },
+        { file: 'image2.jpg', alt: "Description de l'image 2", cls: 'large' },
+        { file: 'image3.png', alt: "Description de l'image 3", cls: 'petite' },
+        { file: 'image4.png', alt: "Description de l'image 4", cls: 'petite' },
+        { file: 'image5.jpg', alt: "Description de l'image 5" },
+        { file: 'image6.png', alt: "Description de l'image 6", cls: 'originale petite' }
+      ];
+
+      fillGallery('gallery-top', topFolder, topImages);
+      fillGallery('gallery-bottom', bottomFolder, bottomImages);
 
       // ---------- Info-bulle des images de gauche ----------
       var tooltip = document.getElementById('tooltip');
@@ -263,9 +292,9 @@
         tooltip.classList.remove('visible');
       }
 
-      // "mousemove" se déclenche à chaque déplacement de la souris au-dessus de la colonne.
-      // On écoute la boîte entière (et non chaque image) : e.target dit quel élément est sous la souris.
-      galleryBox.addEventListener('mousemove', function (e) {
+      // Appelée à chaque déplacement de la souris au-dessus d'un des deux blocs.
+      // e.target dit quel élément est sous la souris.
+      function moveTooltip(e) {
         // Si la souris n'est pas sur une image (ou si l'image n'a pas de description), on cache la bulle.
         if (e.target.tagName !== 'IMG' || e.target.alt === '') {
           hideTooltip();
@@ -290,12 +319,20 @@
 
         tooltip.style.left = x + 'px';
         tooltip.style.top = y + 'px';
+      }
+
+      // On branche la bulle sur les deux blocs.
+      ['gallery-top', 'gallery-bottom'].forEach(function (id) {
+        var box = document.getElementById(id);
+        box.addEventListener('mousemove', moveTooltip);
+        box.addEventListener('mouseleave', hideTooltip);   // Elle disparaît quand la souris quitte le bloc.
       });
 
-      // La bulle disparaît quand la souris quitte la colonne, ou quand on fait défiler la colonne
+      // Elle disparaît aussi pendant le défilement d'un bloc
       // (sinon elle resterait affichée avec la description de l'image qui vient de partir).
-      galleryBox.addEventListener('mouseleave', hideTooltip);
-      document.querySelector('.side-left').addEventListener('scroll', hideTooltip);
+      document.querySelectorAll('.pane').forEach(function (pane) {
+        pane.addEventListener('scroll', hideTooltip);
+      });
 
       // ---------- Caresses et paliers ----------
       // Chaque palier est un objet { } avec : nombre de caresses, image, texte.

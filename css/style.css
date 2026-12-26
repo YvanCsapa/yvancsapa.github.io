@@ -172,7 +172,7 @@ a:hover {                          /* :hover = quand la souris passe dessus. */
    "body.home" est plus précis que "body", donc cette règle gagne, mais seulement sur l'accueil. */
 body.home {
   --side-gap: 100px;               /* ÉCART entre chaque côté et le milieu. C'est LE chiffre à changer.
-                                      Avant : 40px. Plus il est grand, plus les côtés s'éloignent du centre.
+                                      Plus il est grand, plus les côtés s'éloignent du centre.
                                       (Variable CSS : écrite une fois ici, lue ailleurs avec var(--side-gap).) */
 
   /* La largeur de la page se recalcule toute seule :
@@ -220,7 +220,7 @@ body.home {
   padding: 0 10px;
 }
 
-/* Les deux côtés. Le cadre en pointillés sert seulement à VOIR les zones pendant que tu
+/* Les côtés. Le cadre en pointillés sert seulement à VOIR les zones pendant que tu
    construis : supprime la ligne "border" quand elles seront remplies. */
 .side {
   border: 2px dashed rgba(0, 0, 0, 0.25);
@@ -233,15 +233,48 @@ body.home {
    .side-right { position: relative; left: 50px; }    positif = vers la droite
    Attention : sur un écran étroit, ça peut faire sortir la colonne de l'écran. */
 
-/* Pour mettre un élément qui reste visible à l'intérieur d'une colonne qui défile
-   (par exemple un titre de zone), utilise sticky : il se fige en haut de LA COLONNE :
-   position: sticky;
-   top: 0;                                                                 */
+
+/* ===== COLONNE DE GAUCHE COUPÉE EN DEUX ===== */
+
+/* La colonne de gauche n'est plus une zone qui défile : c'est une boîte qui contient
+   DEUX blocs, l'un au-dessus de l'autre. Ce sont eux qui défilent, chacun séparément.
+   Ces règles sont placées APRÈS ".side" : à égalité de précision, la dernière gagne. */
+.side-left {
+  display: flex;
+  flex-direction: column;          /* Les deux blocs s'empilent : haut, puis bas. */
+  gap: 15px;                       /* Espace entre le bloc du haut et celui du bas. */
+  overflow: hidden;                /* La colonne elle-même ne défile plus. */
+  padding: 0;                      /* Le cadre et l'espace intérieur passent sur chaque bloc. */
+  border: none;
+}
+
+/* Chaque bloc : sa propre zone qui défile, avec son cadre. */
+.pane {
+  min-height: 0;                   /* Autorise le bloc à être plus petit que son contenu : sans ça, il ne défile pas. */
+  overflow-y: auto;                /* Défilement vertical indépendant. */
+  overscroll-behavior: contain;    /* La molette ne "fuit" pas vers l'autre bloc ou la page. */
+  scrollbar-width: thin;
+  border: 2px dashed rgba(0, 0, 0, 0.25);   /* Supprime cette ligne pour enlever le cadre. */
+  border-radius: 12px;
+  padding: 10px;
+}
+
+/* RÉPARTITION DE LA HAUTEUR entre les deux blocs.
+   Le chiffre = la part de la hauteur. 1 et 1 = moitié-moitié.
+   Exemples : haut 1 et bas 2 = le bas est deux fois plus grand. */
+.pane-top {
+  flex: 1 1 0;
+}
+
+.pane-bottom {
+  flex: 1 1 0;
+}
 
 
-/* ===== IMAGES DE LA COLONNE DE GAUCHE ===== */
+/* ===== IMAGES DES BLOCS DE GAUCHE ===== */
 
-/* RÉGLAGES : change seulement les valeurs de ce bloc, toutes les images suivent.
+/* RÉGLAGES : change seulement les valeurs de ce bloc, toutes les images suivent
+   (celles du bloc du haut ET celles du bloc du bas).
    Ce sont des "variables CSS" : on les écrit une fois ici (--nom: valeur;)
    et on les utilise plus bas avec var(--nom). */
 .side-gallery {
@@ -254,6 +287,9 @@ body.home {
   --img-radius: 8px;               /* COINS : 0 = droits, 50% = ronds (si l'image est carrée). */
   --img-border: 2px solid darkslateblue;   /* CADRE : "none" pour le supprimer. */
 }
+
+/* Pour avoir des réglages DIFFÉRENTS dans un bloc, redéfinis les variables pour lui seul. Exemple :
+   .pane-top .side-gallery { --img-ratio: 16 / 9; --img-gap: 6px; }                                  */
 
 /* La règle qui applique les réglages ci-dessus : tu n'as normalement pas à la modifier. */
 .side-gallery img {
@@ -328,7 +364,8 @@ body.home {
 /* Quand l'écran est trop étroit pour 3 colonnes, on garde seulement le milieu,
    qui redéfile avec la page comme avant.
    Règle pour le seuil : 600 + 2 x --side-gap + 450. Avec 100px d'écart : 1250px.
-   Si tu changes --side-gap, change aussi ce chiffre. */
+   Si tu changes --side-gap, change aussi ce chiffre.
+   Ce bloc reste TOUT À LA FIN du fichier : il doit passer après les règles ".side-left". */
 @media (max-width: 1250px) {
   .layout {
     grid-template-columns: 1fr;
@@ -343,6 +380,6 @@ body.home {
   }
 
   .side {
-    display: none;
+    display: none;                 /* Cache les deux colonnes de côté, y compris les deux blocs de gauche. */
   }
 }
