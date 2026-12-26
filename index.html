@@ -39,6 +39,19 @@
           <p> CC <a href="https://youtu.be/_Hqtc1B0adM" target="_blank" rel="noopener">clique ici c'est pas un scam</a> tkt.</p>
         </div>
 
+        <!-- EN HAUT : la grille des articles, juste après l'introduction.
+             Elle est vide au départ : le script y ajoute une image cliquable par article
+             de data/posts.json, rangées par date. Pour ajouter un article, tu passes par admin.html. -->
+        <h2>Explore</h2>
+
+        <div class="grid" id="grid"></div>
+
+        <p>Today is <span id="today"></span>.</p>
+
+        <!-- EN BAS : tout ce qui concerne le chat est à la fin de la colonne.
+             Pour remonter un bloc, déplace-le (balise ouvrante jusqu'à sa balise fermante)
+             plus haut dans cette colonne : le CSS et le script le retrouvent par son id ou sa classe. -->
+
         <!-- Le "chat-row" est la boîte qui contient les blocs côte à côte.
              Le CSS (display: grid) les place dans des colonnes. -->
         <div class="chat-row">
@@ -67,6 +80,7 @@
         </div>
 
         <!-- Boîte des paliers, cachée par le CSS jusqu'au premier palier.
+             Elle reste juste sous le chat : le palier s'affiche sous les caresses, tout en bas.
              Elle contient une image ET une vidéo : le JavaScript montre l'une ou l'autre selon le palier.
              La vidéo est cachée ici directement (style="display: none;") pour qu'elle ne
              s'affiche jamais au départ. controls = boutons lecture/pause/volume. -->
@@ -75,14 +89,6 @@
           <video id="mood-video" controls style="display: none;"></video>
           <p id="mood-text"></p>
         </div>
-
-        <h2>Explore</h2>
-
-        <!-- La grille est vide au départ : le script y ajoute une image cliquable par article
-             de data/posts.json, rangées par date. Pour ajouter un article, tu passes par admin.html. -->
-        <div class="grid" id="grid"></div>
-
-        <p>Today is <span id="today"></span>.</p>
 
       </main>
 
