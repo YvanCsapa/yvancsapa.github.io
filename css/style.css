@@ -234,10 +234,11 @@ body.home {
    Attention : sur un écran étroit, ça peut faire sortir la colonne de l'écran. */
 
 
-/* ===== COLONNE DE GAUCHE COUPÉE EN DEUX ===== */
+/* ===== COLONNE DE GAUCHE : DEUX BLOCS REPLIABLES ===== */
 
 /* La colonne de gauche n'est plus une zone qui défile : c'est une boîte qui contient
-   DEUX blocs, l'un au-dessus de l'autre. Ce sont eux qui défilent, chacun séparément.
+   DEUX blocs, l'un au-dessus de l'autre. Chaque bloc peut s'ouvrir ou se fermer,
+   et le contenu d'un bloc ouvert défile séparément de l'autre.
    Ces règles sont placées APRÈS ".side" : à égalité de précision, la dernière gagne. */
 .side-left {
   display: flex;
@@ -248,26 +249,77 @@ body.home {
   border: none;
 }
 
-/* Chaque bloc : sa propre zone qui défile, avec son cadre. */
+/* Chaque bloc : un cadre qui contient un TITRE cliquable (avec la flèche) et un CORPS (les images). */
 .pane {
-  min-height: 0;                   /* Autorise le bloc à être plus petit que son contenu : sans ça, il ne défile pas. */
-  overflow-y: auto;                /* Défilement vertical indépendant. */
-  overscroll-behavior: contain;    /* La molette ne "fuit" pas vers l'autre bloc ou la page. */
-  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;          /* Titre en haut, corps en dessous. */
+  min-height: 0;
+  flex: 0 0 auto;                  /* FERMÉ : le bloc ne prend que la place de son titre. */
   border: 2px dashed rgba(0, 0, 0, 0.25);   /* Supprime cette ligne pour enlever le cadre. */
   border-radius: 12px;
   padding: 10px;
 }
 
-/* RÉPARTITION DE LA HAUTEUR entre les deux blocs.
-   Le chiffre = la part de la hauteur. 1 et 1 = moitié-moitié.
-   Exemples : haut 1 et bas 2 = le bas est deux fois plus grand. */
-.pane-top {
+/* OUVERT : le bloc prend sa part de la hauteur. Quand les deux sont ouverts, c'est moitié-moitié
+   comme avant. Si un seul est ouvert, il prend toute la hauteur.
+   Pour des hauteurs inégales : haut 1 et bas 2 = le bas est deux fois plus grand. */
+.pane-top.open {
   flex: 1 1 0;
 }
 
-.pane-bottom {
+.pane-bottom.open {
   flex: 1 1 0;
+}
+
+/* Le titre cliquable : un bouton sans apparence de bouton. */
+.pane-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;                       /* Espace entre la flèche et le titre. */
+  width: 100%;                     /* Toute la ligne est cliquable. */
+  padding: 0;
+  background: none;
+  border: none;
+  color: inherit;                  /* Même couleur que le texte (blanc la nuit). */
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pane-toggle:hover {
+  opacity: 0.7;
+}
+
+/* La flèche : un coin dessiné avec deux bordures, qu'on fait pivoter.
+   Fermé = elle pointe vers la droite, ouvert = elle pointe vers le bas. */
+.pane-arrow {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s;      /* Rotation en douceur. */
+}
+
+.pane.open .pane-arrow {
+  transform: rotate(45deg);
+}
+
+/* Le corps : caché quand le bloc est fermé.
+   Quand il est ouvert, c'est LUI qui défile (et non plus le bloc entier, pour que le titre reste visible). */
+.pane-body {
+  display: none;
+}
+
+.pane.open .pane-body {
+  display: block;
+  flex: 1 1 0;
+  min-height: 0;                   /* Sans ça, le corps ne défile pas. */
+  overflow-y: auto;                /* Défilement vertical indépendant. */
+  overscroll-behavior: contain;    /* La molette ne "fuit" pas vers l'autre bloc ou la page. */
+  scrollbar-width: thin;
+  margin-top: 10px;                /* Espace entre le titre et les images. */
 }
 
 
@@ -302,6 +354,7 @@ body.home {
   margin-bottom: var(--img-gap);
   border-radius: var(--img-radius);
   border: var(--img-border);
+  cursor: zoom-in;                 /* Le curseur devient une loupe, on voit qu'on peut agrandir. */
 }
 
 /* FORMATS PRÊTS À L'EMPLOI : on les applique à une image avec cls: 'nom' dans la liste du script
@@ -356,6 +409,83 @@ body.home {
 
 #tooltip.visible {
   display: block;
+}
+
+
+/* ===== LE VIEWER D'IMAGES (lightbox) ===== */
+
+/* Ce bloc est le même que dans page.css : l'accueil n'utilise pas page.css
+   (il élargirait la page à 1000 px), donc on le répète ici. */
+
+/* Caché au départ. Le JavaScript ajoute la classe "visible" pour l'afficher. */
+#lightbox {
+  display: none;
+  position: fixed;                 /* "fixed" = collé à la fenêtre, il ne bouge pas quand on défile. */
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;                    /* Ensemble : le viewer recouvre toute la fenêtre. */
+  background: rgba(0, 0, 0, 0.85); /* Fond noir à 85 % d'opacité : on devine encore la page derrière. */
+  z-index: 1000;                   /* Très grand nombre = passe au-dessus de tout le reste. */
+  align-items: center;             /* Centre l'image verticalement... */
+  justify-content: center;         /* ...et horizontalement. */
+  gap: 10px;
+}
+
+#lightbox.visible {
+  display: flex;                   /* Remplace display: none : le viewer apparaît. */
+}
+
+/* Le <figure> contient l'image et sa légende. */
+#lightbox figure {
+  margin: 0;                       /* Supprime la marge par défaut des <figure>. */
+  text-align: center;
+  color: white;
+}
+
+/* L'image agrandie : elle prend toute la place possible SANS dépasser de l'écran.
+   vw = % de la largeur de l'écran, vh = % de la hauteur. */
+#lightbox-img {
+  max-width: 80vw;
+  max-height: 80vh;
+  border-radius: 8px;
+}
+
+#lightbox-caption {
+  margin-top: 10px;
+}
+
+/* Boutons du viewer : fermer, précédent, suivant. */
+#lightbox button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 2.5rem;
+  cursor: pointer;
+  padding: 10px 15px;
+}
+
+#lightbox button:hover {
+  color: plum;                     /* Reprend la couleur du dégradé de ton site. */
+}
+
+/* Le bouton fermer se place en haut à droite de l'écran. */
+#lightbox-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+}
+
+/* Sur petit écran, l'image prend plus de largeur et les flèches sont plus petites. */
+@media (max-width: 700px) {
+  #lightbox-img {
+    max-width: 95vw;
+  }
+
+  #lightbox button {
+    font-size: 1.8rem;
+    padding: 5px 8px;
+  }
 }
 
 

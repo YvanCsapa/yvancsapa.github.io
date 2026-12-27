@@ -15,20 +15,36 @@
          Chaque colonne défile toute seule (voir le CSS). -->
     <div class="layout">
 
-      <!-- Zone de gauche, COUPÉE EN DEUX : un bloc en haut et un bloc en bas.
-           Chaque bloc ("pane") défile indépendamment de l'autre.
-           Les boîtes sont vides ici : le script (en bas) y ajoute les images de chaque liste.
+      <!-- Zone de gauche, COUPÉE EN DEUX blocs repliables : "Dessins" (en haut) et "Inspirations" (en bas).
+           Chaque bloc ("pane") a un TITRE cliquable avec une flèche, et un CORPS qui contient les images.
+           Un clic sur le titre ouvre ou ferme le bloc, indépendamment de l'autre.
+           La classe "open" = le bloc est ouvert. Ici, les dessins sont ouverts dès l'arrivée.
+           Pour changer : ajoute ou retire "open" sur le bloc, et mets aria-expanded à true ou false sur son bouton.
+           Les boîtes d'images sont vides ici : le script (en bas) y ajoute les images de chaque liste.
+           Un clic sur une image l'ouvre en grand dans le viewer (voir plus bas).
            <aside> = contenu "à côté" du contenu principal. -->
       <aside class="side side-left">
 
-        <!-- BLOC DU HAUT : la nouvelle galerie, que tu remplis au fur et à mesure. -->
-        <div class="pane pane-top">
-          <div class="side-gallery" id="gallery-top"></div>
+        <!-- BLOC DU HAUT : les dessins, ouvert au départ. -->
+        <div class="pane pane-top open">
+          <button type="button" class="pane-toggle" aria-expanded="true" aria-controls="gallery-top">
+            <span class="pane-arrow"></span>
+            Dessins
+          </button>
+          <div class="pane-body">
+            <div class="side-gallery" id="gallery-top"></div>
+          </div>
         </div>
 
-        <!-- BLOC DU BAS : la galerie qui existait déjà. -->
+        <!-- BLOC DU BAS : les photos d'inspiration, fermé au départ. -->
         <div class="pane pane-bottom">
-          <div class="side-gallery" id="gallery-bottom"></div>
+          <button type="button" class="pane-toggle" aria-expanded="false" aria-controls="gallery-bottom">
+            <span class="pane-arrow"></span>
+            Inspirations
+          </button>
+          <div class="pane-body">
+            <div class="side-gallery" id="gallery-bottom"></div>
+          </div>
         </div>
 
       </aside>
@@ -112,6 +128,21 @@
     <!-- L'info-bulle : une boîte vide, cachée par le CSS.
          Le script y écrit le texte "alt" de l'image survolée et la déplace avec la souris. -->
     <div id="tooltip"></div>
+
+    <!-- LE VIEWER : caché par le CSS, il s'affiche quand le script lui ajoute la classe "visible".
+         Il est placé en dehors du layout pour pouvoir recouvrir toute la fenêtre.
+         Le script remplit l'image (lightbox-img) et la légende (lightbox-caption). -->
+    <div id="lightbox">
+      <button id="lightbox-close" aria-label="Fermer">&times;</button>
+      <button id="lightbox-prev" aria-label="Image précédente">&#10094;</button>
+
+      <figure>
+        <img id="lightbox-img" alt="">
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+
+      <button id="lightbox-next" aria-label="Image suivante">&#10095;</button>
+    </div>
 
     <!-- Le script reste en bas du body, APRÈS tous les éléments qu'il utilise,
          sinon il ne les trouve pas. Il est en dehors du layout : il n'affiche rien lui-même. -->
@@ -246,7 +277,8 @@
           var img = document.createElement('img');
           img.src = folder + item.file;         // On colle le dossier et le nom du fichier.
           img.alt = item.alt;
-          img.loading = 'lazy';                 // Chargement au fur et à mesure du défilement.
+          img.loading = 'lazy';                 // Chargement au fur et à mesure du défilement
+                                                // (et seulement quand le bloc est ouvert).
           if (item.cls) {
             img.className = item.cls;           // Applique le format choisi, s'il y en a un.
           }
@@ -257,21 +289,21 @@
       // Les listes. Pour ajouter une image : une nouvelle ligne avant le ];
       // (et une virgule à la fin de la ligne d'avant).
       //   file = nom du fichier dans le dossier (majuscules et extension comprises)
-      //   alt  = courte description (affichée dans l'info-bulle au survol)
+      //   alt  = courte description (affichée dans l'info-bulle au survol, et sous l'image agrandie)
       //   cls  = (facultatif) un format prêt à l'emploi défini dans le CSS :
       //          'large', 'petite', 'moyenne', 'portrait', 'originale', 'sans-cadre'
       //          On peut en combiner plusieurs : cls: 'portrait sans-cadre'
       // Une liste vide [] est possible : le bloc reste simplement vide.
 
-      // BLOC DU HAUT : à remplir au fur et à mesure.
+      // BLOC DU HAUT ("Dessins") : à remplir au fur et à mesure.
       var topFolder = 'images/galerie-haut/';
       var topImages = [
         { file: 'haut1.png', alt: "Description de l'image du haut 1" },
-        { file: 'haut2.png', alt: "Description de l'image du haut 2", cls: 'originale' },
-        { file: 'haut3.png', alt: "Description de l'image du haut 3", cls: 'originale'  }
+        { file: 'haut2.png', alt: "Description de l'image du haut 2", cls: 'originale portrait' },
+        { file: 'haut3.png', alt: "Description de l'image du haut 3" }
       ];
 
-      // BLOC DU BAS : la galerie qui existait déjà.
+      // BLOC DU BAS ("Inspirations") : la galerie qui existait déjà.
       var bottomFolder = 'images/galerie/';
       var bottomImages = [
         { file: 'image1.jpg', alt: "Description de l'image 1" },
@@ -279,7 +311,7 @@
         { file: 'image3.png', alt: "Description de l'image 3", cls: 'petite' },
         { file: 'image4.png', alt: "Description de l'image 4", cls: 'petite' },
         { file: 'image5.jpg', alt: "Description de l'image 5" },
-        { file: 'image6.png', alt: "Description de l'image 6", cls: 'originale petite' }
+        { file: 'image6.png', alt: "Description de l'image 6", cls: 'petite originale'  }
       ];
 
       fillGallery('gallery-top', topFolder, topImages);
@@ -330,8 +362,108 @@
 
       // Elle disparaît aussi pendant le défilement d'un bloc
       // (sinon elle resterait affichée avec la description de l'image qui vient de partir).
-      document.querySelectorAll('.pane').forEach(function (pane) {
-        pane.addEventListener('scroll', hideTooltip);
+      // Le défilement se fait dans le CORPS du bloc (".pane-body"), pas dans le bloc entier :
+      // le titre reste donc toujours visible.
+      document.querySelectorAll('.pane-body').forEach(function (body) {
+        body.addEventListener('scroll', hideTooltip);
+      });
+
+      // ---------- Blocs repliables de la colonne de gauche ----------
+      // Pour chaque titre cliquable, on prépare ce qui se passe au clic.
+      document.querySelectorAll('.pane-toggle').forEach(function (button) {
+        button.addEventListener('click', function () {
+          // closest() remonte jusqu'au bloc (.pane) qui contient ce bouton.
+          var pane = button.closest('.pane');
+
+          // toggle ajoute la classe "open" si elle n'y est pas, la retire si elle y est.
+          // Il renvoie true si le bloc vient de s'ouvrir, false s'il vient de se fermer.
+          var isOpen = pane.classList.toggle('open');
+
+          // aria-expanded sert aux lecteurs d'écran : il annonce "ouvert" ou "fermé".
+          button.setAttribute('aria-expanded', String(isOpen));
+
+          hideTooltip();   // L'info-bulle ne doit pas rester affichée sur une image qui disparaît.
+        });
+      });
+
+      // ---------- Viewer : agrandir une image de gauche au clic ----------
+      var lightbox = document.getElementById('lightbox');
+      var lightboxImg = document.getElementById('lightbox-img');
+      var lightboxCaption = document.getElementById('lightbox-caption');
+
+      var lightboxList = [];     // Les images du bloc dans lequel on a cliqué (dans l'ordre affiché).
+      var lightboxIndex = 0;     // Numéro de l'image affichée (on compte à partir de 0).
+
+      // Affiche l'image numéro "index" de la liste dans le viewer.
+      function showLightbox(index) {
+        // Boucle infinie : après la dernière image on revient à la première, et inversement.
+        // Le "+ lightboxList.length" évite un résultat négatif quand on recule depuis la première.
+        lightboxIndex = (index + lightboxList.length) % lightboxList.length;
+
+        var img = lightboxList[lightboxIndex];
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightboxCaption.textContent = img.alt;   // La légende reprend le texte "alt".
+
+        lightbox.classList.add('visible');
+        hideTooltip();                           // L'info-bulle n'a plus lieu d'être.
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('visible');
+      }
+
+      // Un seul écouteur pour TOUTES les images de gauche (délégation d'événement) :
+      // les images sont créées par le script, donc on écoute la colonne entière et on regarde
+      // sur quoi on a cliqué (e.target). Ça marche aussi pour les images ajoutées plus tard.
+      // Un clic sur un titre repliable n'est pas une image : il est ignoré ici
+      // (il est géré par la section "Blocs repliables" plus haut).
+      document.querySelector('.side-left').addEventListener('click', function (e) {
+        if (e.target.tagName !== 'IMG') {
+          return;   // Clic ailleurs que sur une image : on ne fait rien.
+        }
+
+        // closest() remonte jusqu'à la boîte .side-gallery qui contient l'image cliquée.
+        // On récupère toutes les images de CETTE boîte : les flèches ne feront défiler que ce bloc.
+        // (Pour parcourir les images des DEUX blocs, remplace par : document.querySelectorAll('.side-left img'))
+        var box = e.target.closest('.side-gallery');
+        lightboxList = Array.from(box.querySelectorAll('img'));
+
+        showLightbox(lightboxList.indexOf(e.target));   // indexOf = position de l'image cliquée dans la liste.
+      });
+
+      // Boutons du viewer.
+      document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+      document.getElementById('lightbox-prev').addEventListener('click', function () {
+        showLightbox(lightboxIndex - 1);
+      });
+      document.getElementById('lightbox-next').addEventListener('click', function () {
+        showLightbox(lightboxIndex + 1);
+      });
+
+      // Un clic sur le fond sombre ferme le viewer.
+      // e.target = l'élément réellement cliqué : on ne ferme que si c'est le fond lui-même,
+      // pas l'image ni les boutons.
+      lightbox.addEventListener('click', function (e) {
+        if (e.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      // Clavier : Échap ferme, flèches gauche/droite changent d'image.
+      // On ne réagit que si le viewer est ouvert.
+      document.addEventListener('keydown', function (e) {
+        if (!lightbox.classList.contains('visible')) {
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          closeLightbox();
+        } else if (e.key === 'ArrowLeft') {
+          showLightbox(lightboxIndex - 1);
+        } else if (e.key === 'ArrowRight') {
+          showLightbox(lightboxIndex + 1);
+        }
       });
 
       // ---------- Caresses et paliers ----------
